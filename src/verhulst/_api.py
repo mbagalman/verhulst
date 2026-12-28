@@ -333,7 +333,7 @@ def _posterior_model_weights(
     normalization = np.logaddexp.reduce(log_weights[finite_mask])
     probabilities = np.zeros(len(names), dtype=float)
     probabilities[finite_mask] = np.exp(log_weights[finite_mask] - normalization)
-    return {name: float(p) for name, p in zip(names, probabilities)}
+    return {name: float(p) for name, p in zip(names, probabilities, strict=True)}
 
 
 def _verdict_is_fragile(

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - **Renamed the project from GrowthShape to Verhulst**, after Pierre-François Verhulst, who introduced the logistic growth model. The distribution and import name are now `verhulst` (`pip install verhulst`, `from verhulst import analyze_growth`); the public API is otherwise unchanged. The `growthshape` name was never published to PyPI, so no compatibility shim is provided.
+- **Dropped support for Python 3.9 and 3.10**, both of which are past end-of-life. The minimum is now Python 3.11; CI covers 3.11 through 3.14.
 
 ## [0.2.0] - 2026-12-10
 

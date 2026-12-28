@@ -456,7 +456,7 @@ def _fit_model(
 
     return ModelFit(
         model_name=model_name,
-        parameters={name: float(value) for name, value in zip(parameter_names, decoded_params)},
+        parameters={name: float(value) for name, value in zip(parameter_names, decoded_params, strict=True)},
         fitted_values=fitted_values,
         log_likelihood=float(log_likelihood),
         bic=float(bic),

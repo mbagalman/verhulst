@@ -161,7 +161,7 @@ def plot(results, output_path, show=False):
     )
 
     # Annotate bin counts.
-    for c, e, n in zip(centers[valid], empirical[valid], counts[valid]):
+    for c, e, n in zip(centers[valid], empirical[valid], counts[valid], strict=True):
         ax.annotate(
             f"n={n}",
             xy=(c, e),
