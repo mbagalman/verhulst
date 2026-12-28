@@ -1,4 +1,4 @@
-"""Public package interface for GrowthShape."""
+"""Public package interface for Verhulst."""
 
 from ._api import (
     analyze_growth,

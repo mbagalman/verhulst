@@ -1,7 +1,7 @@
 # Irregular input design notes (`irregular="tolerate"`)
 
 Internal reference for detector thresholds used by
-[`src/growthshape/_irregular.py`](../../src/growthshape/_irregular.py).
+[`src/verhulst/_irregular.py`](../../src/verhulst/_irregular.py).
 
 ## Defaults
 

@@ -2,7 +2,7 @@
 
 This module is opt-in and requires matplotlib. Install with::
 
-    pip install 'growthshape[plot]'
+    pip install 'verhulst[plot]'
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def plot_growth_analysis(
     ------
     ImportError
         If matplotlib is not installed. Install via
-        ``pip install 'growthshape[plot]'``.
+        ``pip install 'verhulst[plot]'``.
     """
 
     try:
@@ -85,10 +85,10 @@ def plot_growth_analysis(
     except ImportError as exc:  # pragma: no cover - exercised only without matplotlib
         raise ImportError(
             "matplotlib is required for plot_growth_analysis. "
-            "Install with: pip install 'growthshape[plot]'"
+            "Install with: pip install 'verhulst[plot]'"
         ) from exc
 
-    # Local imports keep ``growthshape.plot`` importable without matplotlib
+    # Local imports keep ``verhulst.plot`` importable without matplotlib
     # and avoid a _types -> plot import cycle.
     from ._fit import exponential_curve, linear_curve, logistic_curve, power_law_curve
 
@@ -199,10 +199,10 @@ def _power_law_y(curve):
 def _format_title(result: GrowthAnalysis) -> str:
     label = _VERDICT_LABEL.get(result.preferred_model, result.preferred_model)
     if result.is_indeterminate:
-        return f"GrowthShape: {label} (reason: {result.indeterminate_reason})"
+        return f"Verhulst: {label} (reason: {result.indeterminate_reason})"
     confidence = {
         "exponential": result.p_exponential,
         "linear": result.p_linear,
         "logistic": result.p_logistic,
     }.get(result.preferred_model, 0.0)
-    return f"GrowthShape: {label} ({result.preferred_model}, {confidence:.2f} confidence)"
+    return f"Verhulst: {label} ({result.preferred_model}, {confidence:.2f} confidence)"

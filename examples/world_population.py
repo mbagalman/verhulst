@@ -1,4 +1,4 @@
-"""GrowthShape applied to historical world population.
+"""Verhulst applied to historical world population.
 
 Data: estimated world population at well-known milestone years from 1750 to
 2022. Values for 1950 onward are drawn from the UN World Population Prospects
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-from growthshape import analyze_growth
+from verhulst import analyze_growth
 
 HERE = Path(__file__).parent
 DATA_PATH = HERE / "data" / "un_population.csv"
@@ -52,7 +52,7 @@ def main():
     )
     print()
 
-    # The point of running this on two windows is pedagogical: GrowthShape's
+    # The point of running this on two windows is pedagogical: Verhulst's
     # verdict is a function of *what data you give it*, not a universal
     # claim about the future. Under the conservative defaults, the
     # full-history view is an exponential-leaning but ambiguous result;
@@ -93,11 +93,11 @@ def main():
     try:
         import matplotlib.pyplot as plt
 
-        from growthshape.plot import plot_growth_analysis
+        from verhulst.plot import plot_growth_analysis
     except ImportError:
         print()
         print("(matplotlib not installed; skipping plot. "
-              "Install with: pip install 'growthshape[plot]')")
+              "Install with: pip install 'verhulst[plot]')")
         return
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))

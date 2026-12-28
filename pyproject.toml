@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "growthshape"
+name = "verhulst"
 dynamic = ["version"]
 description = "Estimate whether a positive growing time series is accelerating, steady, or leveling off."
 readme = "README.md"
@@ -33,10 +33,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/mbagalman/growthshape"
-Repository = "https://github.com/mbagalman/growthshape"
-Issues = "https://github.com/mbagalman/growthshape/issues"
-Changelog = "https://github.com/mbagalman/growthshape/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/mbagalman/verhulst"
+Repository = "https://github.com/mbagalman/verhulst"
+Issues = "https://github.com/mbagalman/verhulst/issues"
+Changelog = "https://github.com/mbagalman/verhulst/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 plot = [
@@ -52,13 +52,13 @@ dev = [
 package-dir = { "" = "src" }
 
 [tool.setuptools.dynamic]
-version = { attr = "growthshape.__version__" }
+version = { attr = "verhulst.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-growthshape = ["py.typed"]
+verhulst = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

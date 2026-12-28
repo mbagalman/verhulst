@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from growthshape import analyze_growth
-from growthshape._fit import rolling_median, smooth_to_monotone
+from verhulst import analyze_growth
+from verhulst._fit import rolling_median, smooth_to_monotone
 
 
 def _logistic_series(k=120.0, r=0.7, t0=6.0, n=22, start=0.0, stop=12.0):

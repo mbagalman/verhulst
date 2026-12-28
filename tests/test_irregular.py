@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from growthshape import IrregularityReport, analyze_growth
-from growthshape._fit import rolling_median
+from verhulst import IrregularityReport, analyze_growth
+from verhulst._fit import rolling_median
 
 
 def _noisy_linear(n=24, sigma=0.03, seed=0):

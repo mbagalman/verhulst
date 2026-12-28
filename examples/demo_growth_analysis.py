@@ -1,8 +1,8 @@
-"""Runnable demo for GrowthShape."""
+"""Runnable demo for Verhulst."""
 
 import numpy as np
 
-from growthshape import analyze_growth
+from verhulst import analyze_growth
 
 
 def run_case(name, time, values):

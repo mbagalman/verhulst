@@ -5,7 +5,7 @@ going up, or do I have a reason to think this will level off?" Two input
 shapes are out of scope and are rejected before any fitting:
 
   - flat data (no growth signal): the question is ill-posed
-  - decreasing data: GrowthShape analyzes growth, not decline
+  - decreasing data: Verhulst analyzes growth, not decline
 
 The flat-data threshold is configurable via ``min_relative_range`` on
 ``analyze_growth`` and the four ``fit_*`` wrappers. Default 0.01 (1% of
@@ -15,7 +15,7 @@ max value); pass 0 to disable.
 import numpy as np
 import pytest
 
-from growthshape import (
+from verhulst import (
     analyze_growth,
     fit_exponential,
     fit_linear,
@@ -122,7 +122,7 @@ def test_decreasing_data_error_explains_scope_not_just_contract():
     msg = str(excinfo.value)
 
     # Must communicate scope, not just "contract violation".
-    assert "GrowthShape analyzes growth" in msg
+    assert "Verhulst analyzes growth" in msg
     assert "outside its scope" in msg
     # Should also point users at the irregular tolerate escape hatch.
     assert "irregular" in msg or "allow_smoothing" in msg

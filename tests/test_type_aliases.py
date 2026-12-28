@@ -10,7 +10,7 @@ from typing import get_args
 
 import numpy as np
 
-from growthshape import (
+from verhulst import (
     IndeterminateReason,
     ModelName,
     PreferredModel,

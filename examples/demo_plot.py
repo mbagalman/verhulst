@@ -1,8 +1,8 @@
-"""Demo: plot a GrowthShape growth analysis.
+"""Demo: plot a Verhulst growth analysis.
 
 Requires the optional plotting extra:
 
-    pip install 'growthshape[plot]'
+    pip install 'verhulst[plot]'
 
 Run interactively to pop up a window:
 
@@ -17,8 +17,8 @@ import argparse
 
 import numpy as np
 
-from growthshape import analyze_growth
-from growthshape.plot import plot_growth_analysis
+from verhulst import analyze_growth
+from verhulst.plot import plot_growth_analysis
 
 
 def main():

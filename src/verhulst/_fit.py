@@ -67,7 +67,7 @@ def prepare_inputs(
 
     ``min_relative_range`` rejects data with no meaningful growth signal:
     if ``(max(values) - min(values)) / max(values) < min_relative_range``,
-    the growth-vs-leveling-off question GrowthShape exists to answer is
+    the growth-vs-leveling-off question Verhulst exists to answer is
     ill-posed and the result would be a numerical artifact of which
     trivial-parameter fit wins on no information. Pass ``0`` to disable
     the check.
@@ -94,7 +94,7 @@ def prepare_inputs(
         raise ValueError("values must be strictly positive")
     if require_nondecreasing and np.any(np.diff(value_array) < 0.0):
         raise ValueError(
-            "values are decreasing in places; GrowthShape analyzes growth, not "
+            "values are decreasing in places; Verhulst analyzes growth, not "
             "decline, so a decreasing series is outside its scope. Pass "
             "irregular='tolerate' (or deprecated allow_smoothing=True) to admit "
             "mildly noisy non-monotone data under the soft-monotone path."
@@ -106,7 +106,7 @@ def prepare_inputs(
             raise ValueError(
                 f"no growth signal detected: values span only "
                 f"{(observed_range / max_value):.4%} of their maximum "
-                f"(threshold {min_relative_range:.2%}). GrowthShape's "
+                f"(threshold {min_relative_range:.2%}). Verhulst's "
                 f"growth-vs-leveling-off question is ill-posed on data "
                 f"this flat. Pass min_relative_range=0 to disable this check."
             )
@@ -278,7 +278,7 @@ def fit_power_law_model(
 
     A diagnostic-only candidate. The ``+1`` shift on time keeps ``log(t)``
     finite at ``t = 0`` after the package's standard time-origin
-    normalization.     GrowthShape does not use power-law for prediction or for the
+    normalization.     Verhulst does not use power-law for prediction or for the
     headline verdict; it competes on the chosen information criterion
     (AICc/BIC) so that polynomial / power-law growth has somewhere honest
     to land instead of silently misclassifying as logistic.

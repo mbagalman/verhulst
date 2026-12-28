@@ -1,4 +1,4 @@
-# GrowthShape Plan and Tracker
+# Verhulst Plan and Tracker
 
 > **Historical document.** This file records the MVP decisions and early review
 > cycles that produced v0.1. It is **not** the live status board. Ticket history
@@ -8,7 +8,7 @@
 
 ## Current status (post-ticket backlog)
 
-- Package identity: `growthshape` on GitHub (`mbagalman/growthshape`).
+- Package identity: `verhulst` on GitHub (`mbagalman/verhulst`).
 - Feature surface for the alpha: four-way model competition (exponential /
   linear / logistic / power-law diagnostic), AICc default with BIC option,
   structured indeterminate reasons, bootstrap weight/K intervals, smoothing
@@ -79,4 +79,6 @@ with supporting diagnostics — preferring `indeterminate` over false certainty.
 - Later tickets: linear and power-law candidates; AICc default; signal-
   agreement and fragile-verdict gates; smoothing; plot helper; rename from
   Verge to GrowthShape.
+- 2026-12-28: Renamed from GrowthShape to Verhulst ahead of the first PyPI
+  release (`verge` was taken; GrowthShape never shipped to PyPI).
 - See [TICKETS.md](TICKETS.md) for the full per-ticket audit trail.

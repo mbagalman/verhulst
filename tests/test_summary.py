@@ -1,6 +1,6 @@
 import numpy as np
 
-from growthshape import analyze_growth
+from verhulst import analyze_growth
 
 
 def _exp_series(a=4.0, r=0.16, n=15, start=0.0, stop=10.0):

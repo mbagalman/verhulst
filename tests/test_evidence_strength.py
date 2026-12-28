@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from growthshape import analyze_growth
-from growthshape._api import _evidence_strength_threshold
+from verhulst import analyze_growth
+from verhulst._api import _evidence_strength_threshold
 
 
 def _exp_series(a=4.0, r=0.16, n=15, start=0.0, stop=10.0):

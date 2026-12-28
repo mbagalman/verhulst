@@ -2,13 +2,13 @@ import math
 
 import numpy as np
 
-from growthshape import ForecastDiagnostic, analyze_growth
-from growthshape._diagnostics import (
+from verhulst import ForecastDiagnostic, analyze_growth
+from verhulst._diagnostics import (
     _forward_chaining_diagnostic,
     _logistic_has_best_forecast,
 )
-from growthshape._fit import fit_exponential_model
-from growthshape._types import ModelFit
+from verhulst._fit import fit_exponential_model
+from verhulst._types import ModelFit
 
 
 def _exp_series(a=4.0, r=0.16, n=15, start=0.0, stop=10.0):
