@@ -12,22 +12,13 @@ concurrency:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
-    # macOS is advisory: hosted macOS runners are often unavailable, so a
-    # macOS job that fails or never starts does not turn the run red.
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS runs in its own workflow (macos.yml): hosted macOS runners are
+        # often unavailable, and a job that never gets one fails the whole run.
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12", "3.13", "3.14"]
-        # macOS runners are capacity-constrained and jobs get cancelled after
-        # 15 minutes in the queue, so macOS covers only the oldest and newest
-        # supported Python.
-        exclude:
-          - os: macos-latest
-            python-version: "3.12"
-          - os: macos-latest
-            python-version: "3.13"
 
     steps:
       - uses: actions/checkout@v4

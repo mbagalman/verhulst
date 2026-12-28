@@ -1,0 +1,29 @@
+name: macOS
+
+# macOS tests run here, not in CI: hosted macOS runners are often unavailable,
+# and a job that waits 15 minutes without one is cancelled and fails its run.
+# Runs weekly; trigger it by hand before a release (Actions tab, or
+# `gh workflow run macos.yml`).
+on:
+  schedule:
+    - cron: "17 9 * * 1"  # Mondays 09:17 UTC
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest and newest supported Python.
+        python-version: ["3.11", "3.14"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package
+        run: python -m pip install --upgrade pip && python -m pip install -e .[dev]
+      - name: Run tests
+        run: python -m pytest
