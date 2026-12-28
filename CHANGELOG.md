@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+(no changes yet)
+
+## [0.3.0] - 2026-12-28
+
 ### Changed
 
 - **Renamed the project from GrowthShape to Verhulst**, after Pierre-François Verhulst, who introduced the logistic growth model. The distribution and import name are now `verhulst` (`pip install verhulst`, `from verhulst import analyze_growth`); the public API is otherwise unchanged. The `growthshape` name was never published to PyPI, so no compatibility shim is provided.
