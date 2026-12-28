@@ -12,6 +12,9 @@ concurrency:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    # macOS is advisory: hosted macOS runners are often unavailable, so a
+    # macOS job that fails or never starts does not turn the run red.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
