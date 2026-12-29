@@ -71,7 +71,7 @@ def test_transform_log_records_tolerate_denoise_without_cummax():
     if result.transform_log:
         assert "rolling-median" in joined
         assert "window=3" in joined
-        assert "cumulative max" in joined  # documents that it is NOT applied
+        assert "cumulative" not in joined
 
 
 def test_transform_log_is_empty_when_strict_mode():

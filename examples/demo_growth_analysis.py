@@ -1,4 +1,7 @@
-"""Runnable demo for Verhulst."""
+"""Runnable demo for Verhulst on noiseless synthetic curves.
+
+Because the curves have no noise, the bootstrap intervals are near zero width.
+"""
 
 import numpy as np
 
@@ -16,13 +19,15 @@ def main():
     time = np.linspace(0.0, 12.0, 18)
 
     exponential_values = 3.0 * np.exp(0.18 * time)
+    linear_values = 5.0 + 2.0 * time
     logistic_values = 100.0 / (1.0 + np.exp(-0.8 * (time - 6.0)))
     early_logistic_time = np.linspace(0.0, 5.0, 10)
     early_logistic_values = 200.0 / (1.0 + np.exp(-0.35 * (early_logistic_time - 12.0)))
 
     run_case("Clear exponential", time, exponential_values)
+    run_case("Clear linear", time, linear_values)
     run_case("Clear logistic", time, logistic_values)
-    run_case("Early logistic / ambiguous", early_logistic_time, early_logistic_values)
+    run_case("Early logistic", early_logistic_time, early_logistic_values)
 
 
 if __name__ == "__main__":

@@ -46,8 +46,10 @@ def plot_growth_analysis(
     The figure includes the input data, each candidate model's fitted curve
     (the preferred model drawn boldly, the others as thin dashed lines when
     ``show_alternatives`` is True), the logistic carrying-capacity asymptote
-    when logistic is preferred, and a bootstrap-derived 90% prediction
-    envelope around the preferred model when uncertainty data is available.
+    when logistic is preferred, and a bootstrap-derived 90% envelope
+    around the preferred model when uncertainty data is available. The
+    envelope shows uncertainty in the fitted curve. With
+    ``irregular="tolerate"`` the plotted data is the adjusted series.
 
     Parameters
     ----------
@@ -61,12 +63,11 @@ def plot_growth_analysis(
     show_alternatives : bool, default True
         Draw the non-preferred model fits as faint dashed lines.
     envelope : bool, optional
-        Whether to draw the 90% bootstrap prediction envelope. The default
-        ``None`` enables the envelope when bootstrap data is already
-        available on the result (i.e. when ``result.weight_intervals`` is
-        populated and the verdict is decisive); pass ``True`` to force it
-        on (incurs a fresh bootstrap inside :meth:`GrowthAnalysis.predict`)
-        or ``False`` to suppress it.
+        Whether to draw the 90% bootstrap envelope. The default ``None``
+        enables it when ``result.weight_intervals`` is populated and the
+        verdict is decisive. Pass ``True`` to force it on for any decisive
+        verdict or ``False`` to suppress it. Drawing the envelope always
+        runs a fresh bootstrap inside :meth:`GrowthAnalysis.predict`.
 
     Returns
     -------

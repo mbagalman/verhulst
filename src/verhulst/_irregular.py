@@ -1,17 +1,19 @@
 """Detection-first irregularity handling for ``irregular="tolerate"``.
 
 Default ``analyze_growth`` remains strict. This module only runs when the
-caller opts into tolerate mode. Detectors run before model competition:
+caller opts into tolerate mode. The series is first smoothed with a rolling
+median. Detectors then run on the smoothed series, in this order:
 
-1. Mild noise — rolling median (no cumulative-max) + decline budget.
-2. Regime / step — single best break; prefer last segment or ``regime_shift``.
-3. Seasonality — periodogram period; deseasonalize or ``seasonal_structure``.
+1. Regime / step: single best break; analyze the last segment or return
+   ``regime_shift``.
+2. Seasonality: periodogram period; deseasonalize or return
+   ``seasonal_structure``.
+3. Decline budget: fit the smoothed series or return
+   ``excessive_irregularity``.
 
-Conflict policy: if both step and seasonality fire, prefer the step /
-last-segment path only when the step score is strictly larger than the
-seasonal score; otherwise refuse with ``seasonal_structure`` (or
-``excessive_irregularity`` when the decline budget is blown) rather than
-stacking transforms.
+Conflict policy: if both step and seasonality fire, the step path is taken
+only when the step score is at least twice its threshold. Otherwise the
+seasonal path is taken. The two transforms are never stacked.
 """
 
 from __future__ import annotations
@@ -35,7 +37,7 @@ IrregularRoute = Literal[
     "excessive_irregularity",
 ]
 
-# Tuned for short growth series (n ~ 8-40). Documented in README Failure modes.
+# Tuned for short growth series (n ~ 8-40). Keep docs/methodology.md in sync.
 _DEFAULT_MAX_DECLINE_FRACTION = 0.35
 _DEFAULT_MAX_SINGLE_DIP = 0.25
 # Jump / growth-rate change score on log-differences. Smooth S-curves do not
@@ -51,7 +53,23 @@ _MIN_SEASONAL_PERIOD = 2
 
 @dataclass(frozen=True)
 class IrregularityReport:
-    """Structured record of what tolerate-mode detection decided."""
+    """Structured record of what tolerate-mode detection decided.
+
+    ``route`` is one of ``"clean"``, ``"mild_noise"``, ``"last_regime"``,
+    ``"deseasonalize"``, or the name of an indeterminate reason.
+    ``action`` is ``"fit"`` or ``"indeterminate"``.
+
+    ``decline_fraction`` is the sum of downward moves divided by the range
+    of the series. ``max_relative_dip`` is the largest single drop as a
+    fraction of the preceding value. Both are measured on the prepared
+    series.
+
+    ``step_score`` and ``step_index`` describe the strongest candidate
+    break, and ``seasonal_score`` and ``seasonal_period`` (in number of
+    observations) describe the strongest candidate cycle. These can be set
+    even when no adjustment was applied. ``start_index`` is the index in
+    the original input where the analyzed series begins.
+    """
 
     irregular: Literal["tolerate"]
     route: IrregularRoute
@@ -98,8 +116,7 @@ def resolve_irregular_inputs(
     denoised = rolling_median(value_arr, window=smoothing_window)
     if not np.allclose(denoised, value_arr):
         transform_log.append(
-            f"Pre-fit rolling-median denoise (window={smoothing_window}); "
-            "soft monotone path does not apply cumulative max."
+            f"Pre-fit rolling-median denoise (window={smoothing_window})."
         )
     working = np.clip(denoised, np.finfo(float).tiny, None)
 
@@ -162,8 +179,8 @@ def resolve_irregular_inputs(
                 )
         transform_log.append(
             f"Detected regime break near index {start} "
-            f"(step_score={step_score:.2f}); post-break window too short or "
-            "still too irregular for a single-regime verdict."
+            f"(step_score={step_score:.2f}); post-break window is "
+            "too irregular or too flat for a single-regime verdict."
         )
         report = IrregularityReport(
             irregular="tolerate",

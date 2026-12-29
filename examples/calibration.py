@@ -6,10 +6,8 @@ posterior weight on the *winning* model alongside the ground truth, and
 plots empirical accuracy versus predicted confidence with the y=x
 "perfect calibration" reference.
 
-The plot is saved to docs/calibration.png and is what the README's
-"How calibrated are these probabilities?" section refers to. The script
-is reproducible -- seed-controlled and committed alongside the plot --
-so reviewers can re-run and verify.
+The plot is saved to docs/calibration.png and the results are described
+in docs/calibration.md. The script is seed-controlled and reproducible.
 
 Usage::
 
@@ -18,12 +16,11 @@ Usage::
     python examples/calibration.py --show                # show interactively
 
 Methodology choices:
-  - 200 trials per truth class (logistic / exponential / linear), seeded
-  - n in [12, 30], parameters sampled from realistic ranges
+  - 300 trials per truth class (logistic / exponential / linear), seeded
+  - n in [12, 29], parameters sampled from realistic ranges
   - multiplicative log-normal noise at sigma drawn from [0, 0.10]
-  - irregular="tolerate" so the noisy series is admitted (soft monotone;
-    no cumulative-max), n_starts=1 and n_boot=0 to keep the experiment
-    under a few minutes
+  - irregular="tolerate" so the noisy series is admitted; n_starts=1 and
+    n_boot=0 keep the experiment to a few minutes
   - "predicted" is argmax(p_exponential, p_linear, p_logistic, p_power_law)
   - "correct" is (predicted == truth_class)
 
@@ -33,6 +30,7 @@ the criterion-derived probability is mis-calibrated.
 """
 
 import argparse
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -83,18 +81,16 @@ def _generate_one_trial(rng, truth_class):
         "power_law": result.p_power_law,
     }
     predicted = max(weights, key=weights.__getitem__)
-    return predicted, weights[predicted]
+    return predicted, weights[predicted], result.preferred_model
 
 
 def run_trials(seed=SEED):
-    """Return a dict mapping truth class -> list of (predicted, max_weight)."""
+    """Return a dict mapping truth class -> list of (predicted, max_weight, verdict)."""
     rng = np.random.default_rng(seed)
-    results = {cls: [] for cls in TRUTH_CLASSES}
-    for cls in TRUTH_CLASSES:
-        for _ in range(N_TRIALS_PER_CLASS):
-            predicted, max_weight = _generate_one_trial(rng, cls)
-            results[cls].append((predicted, max_weight))
-    return results
+    return {
+        cls: [_generate_one_trial(rng, cls) for _ in range(N_TRIALS_PER_CLASS)]
+        for cls in TRUTH_CLASSES
+    }
 
 
 def calibration_curve(weights, correct, n_bins=10, weight_range=(0.4, 1.0)):
@@ -117,25 +113,41 @@ def calibration_curve(weights, correct, n_bins=10, weight_range=(0.4, 1.0)):
 
 def summarize(results):
     """Print a per-truth-class summary table to stdout."""
-    print(f"{'truth':>13} {'n':>5} {'correct':>9} {'pct':>6}")
-    print("-" * 38)
+    print(f"{'truth':>13} {'n':>5} {'correct':>9} {'pct':>6} {'right':>7} {'wrong':>7} {'indet':>7}")
+    print("-" * 62)
     overall_correct = 0
     overall_n = 0
     for cls, trials in results.items():
         n = len(trials)
-        correct = sum(1 for predicted, _ in trials if predicted == cls)
+        correct = sum(1 for predicted, _, _ in trials if predicted == cls)
         pct = 100.0 * correct / n if n else 0.0
-        print(f"{cls:>13} {n:>5} {correct:>9} {pct:>5.1f}%")
+        right = sum(1 for _, _, verdict in trials if verdict == cls)
+        indet = sum(1 for _, _, verdict in trials if verdict == "indeterminate")
+        wrong = n - right - indet
+        print(f"{cls:>13} {n:>5} {correct:>9} {pct:>5.1f}% {right:>7} {wrong:>7} {indet:>7}")
         overall_correct += correct
         overall_n += n
-    print("-" * 38)
+    print("-" * 62)
     print(
         f"{'overall':>13} {overall_n:>5} {overall_correct:>9} "
         f"{100.0 * overall_correct / overall_n:>5.1f}%"
     )
 
+    weights = np.array([w for trials in results.values() for _, w, _ in trials])
+    hits = np.array([p == cls for cls, trials in results.items() for p, _, _ in trials])
+    print(f"\n{'confidence':>13} {'n':>5} {'mean':>7} {'accuracy':>9}")
+    edges = (0.0, 0.60, 0.75, 0.90, 0.95, np.inf)
+    for low, high in pairwise(edges):
+        mask = (weights >= low) & (weights < high)
+        if mask.any():
+            label = f"{low:.2f}-{min(high, 1.0):.2f}"
+            print(
+                f"{label:>13} {mask.sum():>5} {weights[mask].mean():>7.3f} "
+                f"{hits[mask].mean():>9.3f}"
+            )
 
-def plot(results, output_path, show=False):
+
+def plot(results, output_path, show=False, seed=SEED):
     import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -144,7 +156,7 @@ def plot(results, output_path, show=False):
     all_weights = []
     all_correct = []
     for cls, trials in results.items():
-        for predicted, weight in trials:
+        for predicted, weight, _ in trials:
             all_weights.append(weight)
             all_correct.append(predicted == cls)
     centers, empirical, counts = calibration_curve(all_weights, all_correct)
@@ -179,8 +191,8 @@ def plot(results, output_path, show=False):
         "logistic": "tab:red",
     }
     for cls, trials in results.items():
-        weights = [w for _, w in trials]
-        correct = [predicted == cls for predicted, _ in trials]
+        weights = [w for _, w, _ in trials]
+        correct = [predicted == cls for predicted, _, _ in trials]
         c, e, n = calibration_curve(weights, correct)
         valid = n > 0
         ax.plot(
@@ -203,7 +215,7 @@ def plot(results, output_path, show=False):
     ax.set_ylim(-0.02, 1.05)
     ax.set_title(
         f"Verhulst calibration ({sum(len(t) for t in results.values())} trials, "
-        f"seed={SEED})"
+        f"seed={seed})"
     )
     ax.legend(loc="lower right", framealpha=0.9, fontsize=9)
     ax.grid(True, alpha=0.3)
@@ -240,7 +252,7 @@ def main():
     )
     results = run_trials(seed=args.seed)
     summarize(results)
-    plot(results, args.output, show=args.show)
+    plot(results, args.output, show=args.show, seed=args.seed)
 
 
 if __name__ == "__main__":

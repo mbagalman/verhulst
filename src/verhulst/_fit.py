@@ -96,8 +96,8 @@ def prepare_inputs(
         raise ValueError(
             "values are decreasing in places; Verhulst analyzes growth, not "
             "decline, so a decreasing series is outside its scope. Pass "
-            "irregular='tolerate' (or deprecated allow_smoothing=True) to admit "
-            "mildly noisy non-monotone data under the soft-monotone path."
+            "irregular='tolerate' to analyze_growth to admit mildly noisy "
+            "data."
         )
     if min_relative_range > 0.0:
         max_value = float(np.max(value_array))

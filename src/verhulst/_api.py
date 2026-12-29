@@ -31,6 +31,29 @@ _TOLERATE_MAX_WEIGHT_CI_WIDTH = 0.30
 def fit_exponential(
     time, values, *, min_points: int = 8, min_relative_range: float = 0.01
 ) -> ModelFit:
+    """Fit the exponential curve ``y = a * exp(r * t)``.
+
+    The fitted parameters are ``a`` and ``r``.
+
+    Parameters
+    ----------
+    time : array_like
+        One-dimensional, strictly increasing numeric times.
+    values : array_like
+        One-dimensional, strictly positive, nondecreasing observations.
+    min_points : int, default 8
+        Minimum number of observations required.
+    min_relative_range : float, default 0.01
+        Reject series whose range is smaller than this fraction of their
+        maximum. Pass ``0`` to disable the check.
+
+    Returns
+    -------
+    ModelFit
+        The fitted model. Time-dependent parameters are relative to
+        ``time[0]``, so evaluate the curve at ``t = time - time[0]``.
+    """
+
     _validate_min_relative_range(min_relative_range)
     normalized_time, normalized_values = prepare_inputs(
         time, values, min_points=min_points, min_relative_range=min_relative_range
@@ -41,6 +64,30 @@ def fit_exponential(
 def fit_linear(
     time, values, *, min_points: int = 8, min_relative_range: float = 0.01
 ) -> ModelFit:
+    """Fit the straight line ``y = a + b * t``.
+
+    The fitted parameters are ``a`` and ``b``. Residuals are minimized on
+    the log scale, as for the other models.
+
+    Parameters
+    ----------
+    time : array_like
+        One-dimensional, strictly increasing numeric times.
+    values : array_like
+        One-dimensional, strictly positive, nondecreasing observations.
+    min_points : int, default 8
+        Minimum number of observations required.
+    min_relative_range : float, default 0.01
+        Reject series whose range is smaller than this fraction of their
+        maximum. Pass ``0`` to disable the check.
+
+    Returns
+    -------
+    ModelFit
+        The fitted model. Time-dependent parameters are relative to
+        ``time[0]``, so evaluate the curve at ``t = time - time[0]``.
+    """
+
     _validate_min_relative_range(min_relative_range)
     normalized_time, normalized_values = prepare_inputs(
         time, values, min_points=min_points, min_relative_range=min_relative_range
@@ -56,6 +103,32 @@ def fit_logistic(
     n_starts: int = 1,
     min_relative_range: float = 0.01,
 ) -> ModelFit:
+    """Fit the logistic S-curve ``y = K / (1 + exp(-r * (t - t0)))``.
+
+    The fitted parameters are ``K`` (ceiling), ``r`` (growth rate), and
+    ``t0`` (inflection time, measured from ``time[0]``).
+
+    Parameters
+    ----------
+    time : array_like
+        One-dimensional, strictly increasing numeric times.
+    values : array_like
+        One-dimensional, strictly positive, nondecreasing observations.
+    min_points : int, default 8
+        Minimum number of observations required.
+    n_starts : int, default 1
+        Number of optimizer starting points. :func:`analyze_growth` uses 8.
+    min_relative_range : float, default 0.01
+        Reject series whose range is smaller than this fraction of their
+        maximum. Pass ``0`` to disable the check.
+
+    Returns
+    -------
+    ModelFit
+        The fitted model. Time-dependent parameters are relative to
+        ``time[0]``, so evaluate the curve at ``t = time - time[0]``.
+    """
+
     _validate_n_starts(n_starts)
     _validate_min_relative_range(min_relative_range)
     normalized_time, normalized_values = prepare_inputs(
@@ -69,6 +142,30 @@ def fit_logistic(
 def fit_power_law(
     time, values, *, min_points: int = 8, min_relative_range: float = 0.01
 ) -> ModelFit:
+    """Fit the power-law curve ``y = a * (t + 1) ** k``.
+
+    The fitted parameters are ``a`` and ``k``, estimated by least squares
+    in log-log space.
+
+    Parameters
+    ----------
+    time : array_like
+        One-dimensional, strictly increasing numeric times.
+    values : array_like
+        One-dimensional, strictly positive, nondecreasing observations.
+    min_points : int, default 8
+        Minimum number of observations required.
+    min_relative_range : float, default 0.01
+        Reject series whose range is smaller than this fraction of their
+        maximum. Pass ``0`` to disable the check.
+
+    Returns
+    -------
+    ModelFit
+        The fitted model. Time-dependent parameters are relative to
+        ``time[0]``, so evaluate the curve at ``t = time - time[0]``.
+    """
+
     _validate_min_relative_range(min_relative_range)
     normalized_time, normalized_values = prepare_inputs(
         time, values, min_points=min_points, min_relative_range=min_relative_range
@@ -99,6 +196,76 @@ def analyze_growth(
     bootstrap_confidence: float = 0.90,
     bootstrap_seed: int | None = None,
 ) -> GrowthAnalysis:
+    """Estimate whether a growing series is accelerating, steady, or leveling off.
+
+    Fits exponential, linear, logistic, and power-law curves, compares them
+    with an information criterion, and returns a verdict. When the evidence
+    is weak or inconsistent, the verdict is ``"indeterminate"`` and
+    ``indeterminate_reason`` says why.
+
+    Parameters
+    ----------
+    time : array_like
+        One-dimensional, strictly increasing numeric times. Convert dates to
+        numbers first, for example days since the first observation.
+    values : array_like
+        One-dimensional, strictly positive observations, one per time. By
+        default they must never decrease.
+    prior_exponential, prior_linear, prior_logistic, prior_power_law : float
+        Relative prior weight for each model. Each must be positive. The
+        priors are normalized internally, so only their ratios matter and
+        the equal defaults of 0.5 give every model the same prior.
+    min_points : int, default 8
+        Minimum number of observations required. Must be at least 5 with
+        ``criterion="aicc"`` and at least 4 with ``criterion="bic"``. With
+        AICc and exactly 5 observations the logistic model gets zero weight.
+    min_fit_quality : float, default 0.85
+        If every model's log-scale R-squared is below this value, the result
+        is indeterminate with reason ``"neither_model_fits"``.
+    max_weight_ci_width : float, default 0.40
+        Largest allowed width of the bootstrap interval on the winning
+        model's weight. Wider intervals give ``"fragile_verdict"``. Must be
+        in [0, 1]. Capped at 0.30 when ``irregular="tolerate"``.
+    criterion : {"aicc", "bic"}, default "aicc"
+        Information criterion used to compare models.
+    evidence_strength : {"positive", "strong", "decisive"}, default "strong"
+        Minimum weight the leading model needs: 0.75, 0.95, or 0.99.
+    irregular : {"error", "tolerate"}, default "error"
+        ``"error"`` raises ``ValueError`` if values ever decrease.
+        ``"tolerate"`` smooths the series and checks for regime breaks,
+        seasonality, and excessive declines before fitting.
+    allow_smoothing : bool, optional
+        Deprecated. ``True`` is equivalent to ``irregular="tolerate"``.
+    smoothing_window : int, default 3
+        Rolling-median window used when ``irregular="tolerate"``. Must be a
+        positive odd integer; 1 disables smoothing.
+    n_starts : int, default 8
+        Number of optimizer starting points for the logistic fit.
+    min_relative_range : float, default 0.01
+        Reject series whose range is smaller than this fraction of their
+        maximum. Pass ``0`` to disable the check.
+    horizons : array_like, optional
+        Times, in the same units as ``time``, at which to compute logistic
+        intervals. Used only when the logistic model leads.
+    n_boot : int, default 500
+        Number of bootstrap resamples. ``0`` skips bootstrapping, which also
+        disables the ``"fragile_verdict"`` check.
+    bootstrap_confidence : float, default 0.90
+        Coverage of the bootstrap intervals, between 0 and 1.
+    bootstrap_seed : int, optional
+        Random seed for reproducible bootstrap intervals.
+
+    Returns
+    -------
+    GrowthAnalysis
+        The verdict, model weights, fits, diagnostics, and intervals.
+
+    Raises
+    ------
+    ValueError
+        If the inputs or options are invalid.
+    """
+
     _validate_priors(prior_exponential, prior_linear, prior_logistic, prior_power_law)
     _validate_fit_quality(min_fit_quality)
     _validate_max_weight_ci_width(max_weight_ci_width)
@@ -266,7 +433,7 @@ def analyze_growth(
     else:
         weight_intervals = None
 
-    # Fragile-verdict gate (T-28). Last in the indeterminate precedence chain
+    # Fragile-verdict gate. Last in the indeterminate precedence chain
     # because it relies on bootstrap data that the earlier gates do not need.
     # Only downgrades verdicts that were otherwise decisive; once-indeterminate
     # results keep their structured reason.
@@ -347,8 +514,7 @@ def _verdict_is_fragile(
     the [0, 1] range -- a verdict whose own confidence number could swap
     materially under resampling. The gate is a safety net for cases that
     pass every earlier indeterminate check but still rest on unstable
-    evidence (e.g. some random-walk-like inputs once T-15 admits noisy
-    data); it only fires when ``weight_intervals`` is populated, since
+    evidence (e.g. some random-walk-like inputs); it only fires when ``weight_intervals`` is populated, since
     without bootstrap data there is no fragility signal to act on.
     """
 

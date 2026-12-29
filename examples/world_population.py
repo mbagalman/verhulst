@@ -8,7 +8,7 @@ year at which world population is conventionally said to have reached the
 given billion mark, so they are precise enough to characterize the *shape* of
 demographic growth but not for fine-grained forecasting.
 
-Run interactively to see the verdict, the 2050 prediction, and a plot::
+Run interactively to see the verdicts for two time windows and a plot::
 
     python examples/world_population.py
 
@@ -65,6 +65,8 @@ def main():
         years, pop, n_boot=300, bootstrap_seed=0, horizons=[2050.0, 2100.0]
     )
     print(full.summary())
+    for warning in full.diagnostics.assumption_warnings:
+        print(f"Warning: {warning}")
     if not full.is_indeterminate:
         for horizon in (2050.0, 2100.0):
             pred = full.predict(horizon)
@@ -82,6 +84,8 @@ def main():
         years[mask], pop[mask], n_boot=300, bootstrap_seed=0, horizons=[2050.0, 2100.0]
     )
     print(modern.summary())
+    for warning in modern.diagnostics.assumption_warnings:
+        print(f"Warning: {warning}")
     if not modern.is_indeterminate:
         for horizon in (2050.0, 2100.0):
             pred = modern.predict(horizon)

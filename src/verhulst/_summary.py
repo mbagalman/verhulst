@@ -19,36 +19,36 @@ _VERDICT_LABEL = {
 
 _INDETERMINATE_NOTE = {
     "regime_shift": (
-        "A clear regime / step break was detected and no usable single-regime "
-        "window remains for a growth-shape verdict."
+        "A clear regime / step break was detected and the data after it is "
+        "too irregular or too flat to analyze on its own."
     ),
     "seasonal_structure": (
         "Strong seasonal structure was detected but could not be safely removed "
         "from this series."
     ),
     "excessive_irregularity": (
-        "Downward moves or volatility exceed the soft-monotone decline budget "
-        "for a reliable growth-shape verdict."
+        "Downward moves in this series are too large for a reliable growth "
+        "verdict."
     ),
     "neither_model_fits": (
         "None of the candidate models (exponential, linear, logistic, power-law) "
         "explains this data well on the log scale."
     ),
     "ambiguous_evidence": (
-        "Posterior weights are too close to call between the candidate models."
+        "No candidate model has enough weight to meet the required evidence "
+        "strength."
     ),
     "logistic_unidentifiable": (
         "The logistic carrying capacity is not identified by the observed window."
     ),
     "signal_disagreement": (
-        "The chosen criterion prefers logistic, but the supporting diagnostics "
-        "(per-capita slope, log-residual curvature, forecast MAE) do not all "
-        "point to leveling off."
+        "The chosen criterion prefers logistic, but fewer than two of the three "
+        "supporting diagnostics (per-capita slope, log-residual curvature, "
+        "forecast error) point to leveling off."
     ),
     "power_law_shape": (
-        "The data is best described by a power-law shape (y ~ a * t**k); v1 has "
-        "no clean verdict for power-law growth (it is neither leveling off nor "
-        "purely exponential / linear)."
+        "The data is best described by a power-law shape (y ~ a * t**k); "
+        "Verhulst has no verdict for power-law growth."
     ),
     "fragile_verdict": (
         "The criterion favors a single model, but the bootstrap CI on its weight "
@@ -71,7 +71,9 @@ def format_summary(result: GrowthAnalysis) -> str:
             lines.append(
                 "Log-space R^2: exponential "
                 f"{result.exponential_fit.log_r_squared:.3f}, "
-                f"logistic {result.logistic_fit.log_r_squared:.3f}."
+                f"linear {result.linear_fit.log_r_squared:.3f}, "
+                f"logistic {result.logistic_fit.log_r_squared:.3f}, "
+                f"power-law {result.power_law_fit.log_r_squared:.3f}."
             )
 
     if _should_show_logistic_intervals(result):

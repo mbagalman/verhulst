@@ -39,6 +39,9 @@ class Prediction(NamedTuple):
     curve formula). ``low`` and ``high`` are pair-bootstrap percentile
     bounds at the confidence level requested in
     :meth:`GrowthAnalysis.predict`.
+
+    The bounds describe uncertainty in the fitted curve. They do not
+    include observation noise around that curve.
     """
 
     low: float
@@ -50,12 +53,8 @@ class ForecastDiagnostic(NamedTuple):
     """Forward-chaining one-step forecast performance for a single model.
 
     ``median_log_error`` is the median of the absolute log-space errors over
-    the rolling-window forecasts where the model converged. The previous
-    aggregator used the *mean* of all errors, which collapsed to ``inf``
-    whenever any single window failed to converge -- destroying signal
-    from the rest. The median ignores non-converged windows by
-    construction (their errors are not included), and the separate
-    ``convergence_rate`` makes the unreliability auditable.
+    the rolling-window forecasts where the model converged. Windows that
+    fail to converge are excluded and reflected in ``convergence_rate``.
 
     ``convergence_rate`` is the fraction of attempted rolling windows
     where the model actually converged, in ``[0, 1]``. ``n_windows`` is
@@ -75,7 +74,21 @@ class ForecastDiagnostic(NamedTuple):
 
 @dataclass(frozen=True)
 class ModelFit:
-    """Stores the result of fitting a single growth model."""
+    """Stores the result of fitting a single growth model.
+
+    ``parameters`` maps parameter names to fitted values. The curves use
+    ``t = time - time_origin``, where ``time_origin`` is the first time in
+    the fitted series:
+
+    * exponential: ``y = a * exp(r * t)``
+    * linear: ``y = a + b * t``
+    * logistic: ``y = K / (1 + exp(-r * (t - t0)))``
+    * power-law: ``y = a * (t + 1) ** k``
+
+    ``log_r_squared`` measures fit quality on the log scale. If the
+    optimizer fails, ``converged`` is ``False`` and the model receives zero
+    weight.
+    """
 
     model_name: ModelName
     parameters: Mapping[str, float]
@@ -95,11 +108,16 @@ class ModelFit:
 
 @dataclass(frozen=True)
 class SignalAgreement:
-    """Boolean flags for the three non-BIC signals that point toward leveling off.
+    """Boolean flags for three supporting signals of leveling off.
 
-    Each flag is ``True`` when the corresponding signal is consistent with
-    logistic (S-curve) growth rather than exponential or linear growth. The
-    aggregate vote count is exposed via :attr:`levelling_off_votes`.
+    ``per_capita_slope_negative`` and ``residual_curvature_negative`` are
+    ``True`` when that diagnostic is significantly negative (one-sided
+    p < 0.05). ``logistic_has_best_forecast`` is ``True`` when the logistic
+    model has the lowest forecast error. Linear growth can also set the
+    first two flags.
+
+    :attr:`levelling_off_votes` counts the ``True`` flags. A logistic
+    verdict needs at least two.
     """
 
     per_capita_slope_negative: bool
@@ -117,7 +135,15 @@ class SignalAgreement:
 
 @dataclass(frozen=True)
 class Diagnostics:
-    """Supporting diagnostics for interpreting the primary model comparison."""
+    """Supporting diagnostics for interpreting the primary model comparison.
+
+    ``per_capita_slope_p_value`` and ``residual_curvature_p_value`` are
+    one-sided p-values for a negative coefficient.
+    ``residual_normality_pvalue`` (Shapiro-Wilk) and
+    ``residual_autocorr_pvalue`` (Ljung-Box) test the leading model's
+    log-residuals and are NaN when the residuals are negligible.
+    ``fit_warnings`` holds warnings from the logistic fit.
+    """
 
     per_capita_slope: float
     per_capita_intercept: float
@@ -141,7 +167,11 @@ class Diagnostics:
 
 @dataclass(frozen=True)
 class Interval:
-    """Percentile interval (low, median, high) at the bootstrap confidence level."""
+    """Percentile interval (low, median, high) at the bootstrap confidence level.
+
+    ``median`` is the median of the bootstrap resamples and can differ from
+    the estimate fitted to the full series.
+    """
 
     low: float
     median: float
@@ -192,11 +222,9 @@ class WeightIntervals:
 class AnalysisAssumptions:
     """Methodological choices baked into a single :func:`analyze_growth` call.
 
-    These are the dials Verhulst actually turned, recorded so a downstream
-    consumer can reproduce or audit the analysis without having to remember
-    which arguments were passed. The prose explanation of *why* each default
-    was chosen lives in the README and the function docstring; this
-    dataclass is the runtime record of *which* values were used.
+    Records which settings were used so a downstream consumer can inspect
+    or audit the analysis. See :func:`analyze_growth` for what each
+    setting means.
 
     Fields that vary per call:
 
@@ -205,15 +233,14 @@ class AnalysisAssumptions:
     * ``evidence_strength`` -- the named band the leading-weight threshold
       came from: ``"positive"``, ``"strong"`` (default), or ``"decisive"``.
     * ``irregular`` -- ``"error"`` (strict default contract) or
-      ``"tolerate"`` (detection-first soft path).
+      ``"tolerate"`` (noisy or irregular data allowed).
 
-    Fields fixed in v1 (recorded so future versions can change them
-    without breaking forward consumers):
+    Fields that are currently fixed:
 
     * ``candidate_models`` -- the model identifiers that competed for
-      posterior weight. Always all four in v1.
+      posterior weight. Currently always all four.
     * ``observation_model`` -- the noise model assumed when computing
-      log-likelihoods. Always ``"log_normal"`` in v1.
+      log-likelihoods. Currently always ``"log_normal"``.
     """
 
     criterion: str
@@ -225,7 +252,22 @@ class AnalysisAssumptions:
 
 @dataclass(frozen=True)
 class GrowthAnalysis:
-    """End-to-end result returned by :func:`analyze_growth`."""
+    """End-to-end result returned by :func:`analyze_growth`.
+
+    ``preferred_model`` holds the verdict as a model name:
+    ``"exponential"`` (accelerating), ``"linear"`` (steady),
+    ``"logistic"`` (leveling off), or ``"indeterminate"``. When
+    ``is_indeterminate`` is ``True``, ``indeterminate_reason`` says why.
+
+    ``p_exponential``, ``p_linear``, ``p_logistic``, and ``p_power_law``
+    are the model weights and sum to 1. ``logistic_intervals`` and
+    ``weight_intervals`` are ``None`` when no bootstrap was run for them.
+
+    ``input_time`` and ``input_values`` hold the series that was fitted.
+    With ``irregular="tolerate"`` this is the series after smoothing or
+    other adjustments, which are described in ``transform_log`` and
+    ``irregularity``. ``time_origin`` is the first fitted time.
+    """
 
     p_exponential: float
     p_linear: float
@@ -283,13 +325,17 @@ class GrowthAnalysis:
         (no time-origin shift required from the caller). With the default
         ``ci=0.9`` the result is a :class:`Prediction` ``(low, point, high)``
         whose bounds are pair-bootstrap percentile bounds at the requested
-        confidence level. Pass ``ci=None`` to get just the point estimate.
+        confidence level. The bounds describe uncertainty in the fitted
+        curve and exclude observation noise. Each call with bounds runs a
+        new bootstrap controlled by ``n_boot`` and ``seed``. Pass
+        ``ci=None`` to get just the point estimate.
 
         For an indeterminate verdict :meth:`predict` raises ``ValueError`` --
         the whole point of the indeterminate branch is that we don't know
-        which model to predict from. Inspect ``exponential_fit`` /
-        ``linear_fit`` / ``logistic_fit`` directly if you want a prediction
-        from a specific candidate.
+        which model to predict from. To predict from a specific candidate,
+        evaluate its curve with the parameters in ``exponential_fit``,
+        ``linear_fit``, or ``logistic_fit`` at ``time - time_origin`` (see
+        :class:`ModelFit`).
 
         Vectorized over ``time``: a scalar input returns a scalar (or
         :class:`Prediction`); an array input returns an ``ndarray``
@@ -300,8 +346,9 @@ class GrowthAnalysis:
             raise ValueError(
                 f"cannot predict from an indeterminate result "
                 f"(reason: {self.indeterminate_reason}). "
-                f"Inspect exponential_fit / linear_fit / logistic_fit "
-                f"to predict from a specific candidate model."
+                f"To predict from a specific candidate model, use the "
+                f"parameters in exponential_fit / linear_fit / logistic_fit "
+                f"with time measured from time_origin."
             )
 
         # Local imports avoid the _types <-> _fit / _uncertainty cycle.

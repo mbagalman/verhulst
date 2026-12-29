@@ -55,7 +55,7 @@ def test_tolerate_accepts_noisy_linear_without_cummax_bias():
     assert result.assumptions.irregular == "tolerate"
     assert isinstance(result.irregularity, IrregularityReport)
     joined = " ".join(result.transform_log)
-    assert "cumulative max" in joined or result.irregularity.route in {
+    assert result.irregularity.route in {
         "mild_noise",
         "clean",
         "last_regime",

@@ -42,8 +42,10 @@ def bootstrap_logistic_intervals(
     Resamples ``(time, values)`` pairs with replacement, refits the logistic
     model on each resample, and returns percentile intervals at the requested
     ``confidence`` level. Failed (non-converged) resamples are skipped and
-    counted via ``n_successful``; if too few resamples succeed the intervals
-    will be NaN.
+    counted via ``n_successful``; if no resample succeeds the intervals
+    will be NaN. ``horizons`` and the returned ``t0`` use the same time
+    coordinate as ``time``. At least 4 observations are required. Pass
+    ``require_nondecreasing=False`` to allow decreases in ``values``.
     """
 
     _validate_confidence(confidence)
@@ -138,6 +140,10 @@ def bootstrap_predictions(
     each resample, evaluates the fitted curve at every prediction time, and
     returns one :class:`Interval` per prediction time. Resamples whose fit
     fails to converge are skipped; intervals are NaN if no resample succeeds.
+
+    ``model_name`` is ``"exponential"``, ``"linear"``, or ``"logistic"``.
+    ``prediction_times`` is a one-dimensional sequence in the same time
+    coordinate as ``time``. The intervals exclude observation noise.
     """
 
     _validate_confidence(confidence)

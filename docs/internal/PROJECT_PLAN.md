@@ -1,34 +1,28 @@
 # Verhulst Plan and Tracker
 
-> **Historical document.** This file records the MVP decisions and early review
-> cycles that produced v0.1. It is **not** the live status board. Ticket history
-> lives in [TICKETS.md](TICKETS.md) (T-01…T-28 all done). Public behavior and
-> methodology are documented in the [README](../../README.md) and
-> [docs/glossary.md](../glossary.md).
+Maintainer notes. The status and backlog are current. Everything from
+"Project Goal" onward records the decisions behind the first version.
+Ticket history is in [TICKETS.md](TICKETS.md) and pre-release changes are in
+[prerelease_changelog.md](prerelease_changelog.md). Public behavior is
+documented in [docs/methodology.md](../methodology.md).
 
-## Current status (post-ticket backlog)
+## Current status
 
-- Package identity: `verhulst` on GitHub (`mbagalman/verhulst`).
-- Feature surface for the alpha: four-way model competition (exponential /
-  linear / logistic / power-law diagnostic), AICc default with BIC option,
-  structured indeterminate reasons, bootstrap weight/K intervals, smoothing
-  escape hatch, optional plot helper.
-- Immediate release work: publish to PyPI via the existing Trusted Publishing
-  workflow (`.github/workflows/release.yml`), triggered by a GitHub Release.
+- Published on PyPI as `verhulst` (first release 0.3.0). Publishing a GitHub
+  Release triggers `.github/workflows/release.yml`.
 
-### Suggested post-0.2 backlog
+## Backlog ideas
 
+- Revisit the evidence threshold for exponential verdicts. The complexity
+  penalty alone caps the exponential weight below 0.95 for most sample sizes.
+- Make the power-law offset independent of the units of `time`.
+- Recalibrate the seasonal and step detectors, which fire on plain noise.
+- Decide whether `min_points=5` should be allowed with AICc, since logistic
+  then gets zero weight.
 - CLI for CSV-driven workflows.
 - Richer sigmoidal families (Gompertz, Richards).
 - Domain priors or hard bounds on carrying capacity `K`.
-- Further calibration of seasonal/step detectors on real panels.
-- Coverage and typecheck jobs in CI; community files (`CONTRIBUTING`,
-  `SECURITY`, `CITATION.cff`).
-
-### Done in 0.2.0
-
-- `irregular="tolerate"` soft-monotone path (no cumulative-max), regime and
-  seasonality routing, tighter fragility under tolerate mode.
+- Coverage and typecheck jobs in CI; `SECURITY` and `CITATION.cff`.
 
 ## Project Goal (original MVP framing)
 
@@ -36,7 +30,7 @@ Build a public Python library that compares growth shapes for a positive,
 increasing time series and returns approximate model-evidence probabilities
 with supporting diagnostics — preferring `indeterminate` over false certainty.
 
-## Frozen MVP Decisions
+## Frozen MVP Decisions (historical)
 
 - Library-first release. No CLI in v1.
 - Logistic is the only S-curve proxy mapped to a verdict in v1; power-law is
@@ -59,7 +53,7 @@ with supporting diagnostics — preferring `indeterminate` over false certainty.
 - [x] Add README, example script, license, and CI workflow
 - [x] Publish repository to GitHub
 - [x] Add package release workflow and first tagged release
-- [ ] First successful PyPI publish
+- [x] First successful PyPI publish
 
 ## Open Questions and Risks
 
@@ -68,7 +62,7 @@ with supporting diagnostics — preferring `indeterminate` over false certainty.
 - Logistic identifiability remains weak in very early-stage data even when the
   optimizer converges numerically.
 - Real-world series with noise, seasonality, step changes, or short pullbacks
-  remain only partially in scope (`allow_smoothing=True` is a limited escape).
+  remain only partially in scope (`irregular="tolerate"` covers mild cases).
 - The API intentionally avoids domain-specific priors; that may matter for
   practical forecasting use cases.
 

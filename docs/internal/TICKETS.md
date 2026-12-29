@@ -1,6 +1,11 @@
 # Verhulst — Tickets
 
-Working backlog of improvements toward the goal: *a focused, statistically rigorous, intellectually honest tool that answers "is this going to keep going up, or level off?"*
+> **Historical.** All tickets below (T-01 to T-28) were completed before the
+> first public release. Proposals, line references, and the release groupings
+> at the end reflect plans at the time. Open ideas are listed in
+> [PROJECT_PLAN.md](PROJECT_PLAN.md).
+
+Original backlog of improvements toward the goal: *a focused, statistically rigorous, intellectually honest tool that answers "is this going to keep going up, or level off?"*
 
 Tickets are grouped by priority. Within a tier, ordering is rough but generally reflects dependency or value-per-effort.
 
@@ -506,7 +511,9 @@ Standard Keep-a-Changelog format. Pre-populate with the v0.1.0 entry once that s
 
 ---
 
-## Suggested release groupings
+## Suggested release groupings (not followed)
+
+All of this work shipped together in the pre-release 0.1.0.
 
 - **v0.1.0 — "Honest shape"**: T-01, T-02, T-03, T-04, T-26
 - **v0.2.0 — "Real question"**: T-05, T-06, T-07, T-08, T-09, T-10, T-11, T-27, T-28

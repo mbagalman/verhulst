@@ -19,7 +19,7 @@ from ._types import Diagnostics, ForecastDiagnostic, ModelFit, SignalAgreement
 
 # One-sided p-value threshold for treating a supporting signal as
 # "significantly negative". The threshold sits at the standard 0.05; future
-# work could expose this as a user-facing parameter (see TICKETS T-14).
+# work could expose this as a user-facing parameter.
 _SIGNAL_SIGNIFICANCE = 0.05
 
 
